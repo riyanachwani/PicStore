@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -146,14 +145,13 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(String errorMessage) {
+            public void onFailure(LoadError error) {
                 runOnUiThread(() -> {
                     progressBarMain.setVisibility(View.GONE);
                     progressBarBottom.setVisibility(View.GONE);
                     errorLayout.setVisibility(View.VISIBLE);
-                    errorText.setText("Network Error: " + errorMessage);
+                    errorText.setText(error.getMessageRes());
                 });
-                Log.e("API Error", errorMessage);
                 isLoading = false;
             }
         });

@@ -1,43 +1,71 @@
 package com.example.photoalbumapp;
 
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+
 import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+/**
+ * Loads pages of photos from the Picsum API and reports either the photos or
+ * a {@link LoadError} that the screen can show.
+ */
 public class PhotoRepository {
 
-    private PhotoApiService apiService;
+    private static final String TAG = "PhotoRepository";
 
-    // Constructor to initialize the API service
+    private final PhotoApiService apiService;
+
     public PhotoRepository() {
-        apiService = ApiClient.getApiService();
+        this(ApiClient.getApiService());
     }
 
-    // Method to fetch photos from the API
-    public void fetchPhotos(int page, int limit, PhotoFetchCallback callback) {
+    PhotoRepository(PhotoApiService apiService) {
+        this.apiService = apiService;
+    }
+
+    /**
+     * Starts loading one page. The returned call can be cancelled; a cancelled
+     * call reports nothing to the callback.
+     */
+    public Call<List<Photo>> fetchPhotos(int page, int limit, PhotoFetchCallback callback) {
         Call<List<Photo>> call = apiService.getPhotos(page, limit);
         call.enqueue(new Callback<List<Photo>>() {
             @Override
-            public void onResponse(Call<List<Photo>> call, Response<List<Photo>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    callback.onSuccess(response.body());  // Pass the data to the UI if successful
+            public void onResponse(@NonNull Call<List<Photo>> call, @NonNull Response<List<Photo>> response) {
+                if (call.isCanceled()) {
+                    return;
+                }
+                if (!response.isSuccessful()) {
+                    Log.w(TAG, "Photo page " + page + " failed with HTTP " + response.code());
+                    callback.onFailure(LoadError.fromHttpCode(response.code()));
+                } else if (response.body() == null) {
+                    callback.onFailure(LoadError.BAD_RESPONSE);
                 } else {
-                    callback.onFailure("Failed to load photos!");
+                    callback.onSuccess(response.body());
                 }
             }
 
             @Override
-            public void onFailure(Call<List<Photo>> call, Throwable t) {
-                callback.onFailure("Network error: " + t.getMessage());  // Handle API errors
+            public void onFailure(@NonNull Call<List<Photo>> call, @NonNull Throwable t) {
+                if (call.isCanceled()) {
+                    return;
+                }
+                Log.w(TAG, "Photo page " + page + " failed", t);
+                callback.onFailure(LoadError.fromThrowable(t));
             }
         });
+        return call;
     }
 
-    // Interface to communicate API results back to the UI
+    /** Receives the result of {@link #fetchPhotos}. Called on the main thread. */
     public interface PhotoFetchCallback {
         void onSuccess(List<Photo> photos);
-        void onFailure(String errorMessage);
+
+        void onFailure(LoadError error);
     }
 }
