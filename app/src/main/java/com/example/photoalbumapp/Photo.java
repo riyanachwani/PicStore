@@ -46,4 +46,18 @@ public class Photo {
     // Setters
     public void setLocalId(int localId) { this.localId = localId; }
     public void setLiked(boolean liked) { isLiked = liked; }
+
+    // Two photos are the same picture when they share the Picsum id.
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof Photo)) return false;
+        Photo photo = (Photo) other;
+        return apiId != null ? apiId.equals(photo.apiId) : photo.apiId == null && localId == photo.localId;
+    }
+
+    @Override
+    public int hashCode() {
+        return apiId != null ? apiId.hashCode() : localId;
+    }
 }

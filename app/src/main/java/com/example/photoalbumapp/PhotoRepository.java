@@ -18,6 +18,9 @@ public class PhotoRepository {
 
     private static final String TAG = "PhotoRepository";
 
+    /** The Picsum list endpoint returns at most 100 photos per page. */
+    public static final int MAX_PAGE_SIZE = 100;
+
     private final PhotoApiService apiService;
 
     public PhotoRepository() {
@@ -31,8 +34,20 @@ public class PhotoRepository {
     /**
      * Starts loading one page. The returned call can be cancelled; a cancelled
      * call reports nothing to the callback.
+     *
+     * @throws IllegalArgumentException if the page is below 1 or the limit is
+     *                                  outside 1 to {@link #MAX_PAGE_SIZE}
      */
     public Call<List<Photo>> fetchPhotos(int page, int limit, PhotoFetchCallback callback) {
+        if (page < 1) {
+            throw new IllegalArgumentException("page must be 1 or more, was " + page);
+        }
+        if (limit < 1 || limit > MAX_PAGE_SIZE) {
+            throw new IllegalArgumentException("limit must be between 1 and " + MAX_PAGE_SIZE + ", was " + limit);
+        }
+        if (callback == null) {
+            throw new IllegalArgumentException("callback must not be null");
+        }
         Call<List<Photo>> call = apiService.getPhotos(page, limit);
         call.enqueue(new Callback<List<Photo>>() {
             @Override
@@ -46,7 +61,7 @@ public class PhotoRepository {
                 } else if (response.body() == null) {
                     callback.onFailure(LoadError.BAD_RESPONSE);
                 } else {
-                    callback.onSuccess(response.body());
+                    callback.onSuccess(PhotoValidator.keepValid(response.body()));
                 }
             }
 
