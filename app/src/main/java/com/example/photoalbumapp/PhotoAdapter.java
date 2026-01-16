@@ -41,7 +41,7 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.MyViewHolder
         Photo photo = photoList.get(position);
 
         Glide.with(holder.itemView.getContext())
-                .load(photo.getDownloadUrl())
+                .load(PicsumUrls.thumbnailFor(photo))
                 .placeholder(R.drawable.placeholder)
                 .error(R.drawable.error)
                 .into(holder.imageView);
