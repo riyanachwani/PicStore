@@ -11,15 +11,12 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.MyViewHolder> {
 
     private final Context context;
     private List<Photo> photoList;
     private final AppDatabase appDatabase;
-    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
     private final boolean isLocalStorage; // ✅ Flag to check if it's Local Storage
 
     public PhotoAdapter(Context context, List<Photo> photoList, AppDatabase appDatabase, boolean isLocalStorage) {
@@ -59,7 +56,7 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.MyViewHolder
             // Show toast message
             Toast.makeText(context, isLiked ? "Saved to Favorites" : "Removed from Favorites", Toast.LENGTH_SHORT).show();
 
-            executorService.execute(() -> {
+            AppExecutors.diskIO().execute(() -> {
                 if (isLiked) {
                     appDatabase.photoDao().insert(photo);
                 } else {

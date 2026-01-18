@@ -17,7 +17,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -100,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadCachedPhotos() {
         progressBarMain.setVisibility(View.VISIBLE);
-        Executors.newSingleThreadExecutor().execute(() -> {
+        AppExecutors.diskIO().execute(() -> {
             List<Photo> cachedPhotos = appDatabase.photoDao().getAllPhotos();
             runOnUiThread(() -> {
                 progressBarMain.setVisibility(View.GONE);

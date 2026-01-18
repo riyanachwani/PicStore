@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Executors;
 
 public class LikedPhotosActivity extends AppCompatActivity {
 
@@ -49,7 +48,7 @@ public class LikedPhotosActivity extends AppCompatActivity {
 
     private void loadLikedPhotos() {
         progressBarMain.setVisibility(View.VISIBLE); // ✅ Show progress bar while loading
-        Executors.newSingleThreadExecutor().execute(() -> {
+        AppExecutors.diskIO().execute(() -> {
             List<Photo> photos = appDatabase.photoDao().getFavoritePhotos();
             runOnUiThread(() -> {
                 progressBarMain.setVisibility(View.GONE); // ✅ Hide progress bar
