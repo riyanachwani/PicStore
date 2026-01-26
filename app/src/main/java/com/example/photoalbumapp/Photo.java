@@ -1,11 +1,12 @@
 package com.example.photoalbumapp;
 
 import androidx.room.Entity;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
-@Entity(tableName = "photos")
+@Entity(tableName = "photos", indices = {@Index(value = "apiId", unique = true)})
 public class Photo {
 
     @PrimaryKey(autoGenerate = true)

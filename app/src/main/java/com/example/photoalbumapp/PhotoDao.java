@@ -2,6 +2,7 @@ package com.example.photoalbumapp;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
@@ -10,24 +11,29 @@ import java.util.List;
 @Dao
 public interface PhotoDao {
 
-    @Insert
+    /** Saves a photo; saving one that is already stored replaces it. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(Photo photo);
 
     @Update
     void update(Photo photo);
 
-    @Query("SELECT * FROM photos WHERE isLiked = 1")
+    /** Saved photos, newest first. */
+    @Query("SELECT * FROM photos WHERE isLiked = 1 ORDER BY localId DESC")
     List<Photo> getFavoritePhotos();
+
+    /** Ids of every saved photo, used to mark hearts in the main list. */
+    @Query("SELECT apiId FROM photos WHERE isLiked = 1")
+    List<String> getFavoriteIds();
 
     @Query("SELECT * FROM photos")
     List<Photo> getAllPhotos();
 
-    // ✅ Fix: Correct type for photoId (String, not int)
-    @Query("SELECT * FROM photos WHERE ApiId = :photoId LIMIT 1")
-    Photo getPhotoById(String photoId);  // Use String if photoId is a string
+    @Query("SELECT * FROM photos WHERE apiId = :photoId LIMIT 1")
+    Photo getPhotoById(String photoId);
 
-    @Query("DELETE FROM photos WHERE ApiId = :photoId")
-    void deletePhotoById(String photoId);  // ✅ Add this method to fix the error
+    @Query("DELETE FROM photos WHERE apiId = :photoId")
+    void deletePhotoById(String photoId);
 
     @Query("DELETE FROM photos")
     void deleteAllPhotos();
