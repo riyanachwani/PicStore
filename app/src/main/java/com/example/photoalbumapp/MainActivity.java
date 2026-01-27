@@ -10,6 +10,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -25,6 +26,7 @@ public class MainActivity extends AppCompatActivity {
     private List<Photo> photoList = new ArrayList<>();
     private List<Photo> originalPhotoList = new ArrayList<>();
     private AppDatabase appDatabase;
+    private FavoritesStore favoritesStore;
     private EditText searchEditText;
     private ProgressBar progressBarMain, progressBarBottom;
     private LinearLayout errorLayout;
@@ -52,7 +54,8 @@ public class MainActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(layoutManager);
 
         appDatabase = AppDatabase.getInstance(this);
-        photoAdapter = new PhotoAdapter(this, photoList, appDatabase, true);
+        favoritesStore = FavoritesStore.from(this);
+        photoAdapter = new PhotoAdapter(this::onFavoriteClick);
         recyclerView.setAdapter(photoAdapter);
 
         // Load cached photos or fetch from API
@@ -108,7 +111,7 @@ public class MainActivity extends AppCompatActivity {
                     photoList.addAll(cachedPhotos);
                     originalPhotoList.clear();
                     originalPhotoList.addAll(cachedPhotos);
-                    photoAdapter.notifyDataSetChanged();
+                    photoAdapter.submitList(photoList);
                 } else {
                     loadPhotosFromAPI(currentPage);
                 }
@@ -136,7 +139,7 @@ public class MainActivity extends AppCompatActivity {
                     if (!photos.isEmpty()) {
                         photoList.addAll(photos);
                         originalPhotoList.addAll(photos);
-                        photoAdapter.notifyDataSetChanged();
+                        photoAdapter.submitList(photoList);
                         currentPage++;
                     }
                     isLoading = false;
@@ -158,7 +161,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void filterPhotos(String query) {
         if (query.isEmpty()) {
-            photoAdapter.updateList(new ArrayList<>(originalPhotoList));
+            photoAdapter.submitList(originalPhotoList);
             return;
         }
 
@@ -170,6 +173,23 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        photoAdapter.updateList(filteredList);
+        photoAdapter.submitList(filteredList);
+    }
+
+    private void onFavoriteClick(Photo photo, int position) {
+        boolean favorite = !photo.isLiked();
+        photo.setLiked(favorite);
+        photoAdapter.notifyFavoriteChanged(photo);
+        favoritesStore.setFavorite(photo, favorite, stored -> {
+            if (stored) {
+                Toast.makeText(this, favorite ? R.string.favorite_saved : R.string.favorite_removed,
+                        Toast.LENGTH_SHORT).show();
+            } else {
+                // Put the heart back the way it was, since nothing was saved.
+                photo.setLiked(!favorite);
+                photoAdapter.notifyFavoriteChanged(photo);
+                Toast.makeText(this, R.string.favorite_save_failed, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

@@ -1,101 +1,153 @@
 package com.example.photoalbumapp;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.bumptech.glide.Glide;
+
+import java.util.ArrayList;
 import java.util.List;
 
-public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.MyViewHolder> {
+/**
+ * Shows photo cards. The adapter only displays photos; saving and removing
+ * favorites is left to the screen through {@link OnFavoriteClickListener}.
+ */
+public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHolder> {
 
-    private final Context context;
-    private List<Photo> photoList;
-    private final AppDatabase appDatabase;
-    private final boolean isLocalStorage; // ✅ Flag to check if it's Local Storage
+    /** Payload used to refresh only the heart, without reloading the image. */
+    private static final Object PAYLOAD_FAVORITE = new Object();
 
-    public PhotoAdapter(Context context, List<Photo> photoList, AppDatabase appDatabase, boolean isLocalStorage) {
-        this.context = context;
-        this.photoList = photoList;
-        this.appDatabase = appDatabase;
-        this.isLocalStorage = isLocalStorage;
+    /** Called when the heart on a card is tapped. */
+    public interface OnFavoriteClickListener {
+        void onFavoriteClick(Photo photo, int position);
+    }
+
+    private final List<Photo> photos = new ArrayList<>();
+    private final OnFavoriteClickListener listener;
+
+    public PhotoAdapter(OnFavoriteClickListener listener) {
+        this.listener = listener;
+        setHasStableIds(true);
+    }
+
+    /** Replaces the shown photos with a copy of the given list. */
+    public void submitList(List<Photo> newPhotos) {
+        photos.clear();
+        if (newPhotos != null) {
+            photos.addAll(newPhotos);
+        }
+        notifyDataSetChanged();
+    }
+
+    /** Redraws the heart of one photo after its saved state changed. */
+    public void notifyFavoriteChanged(Photo photo) {
+        int index = photos.indexOf(photo);
+        if (index != RecyclerView.NO_POSITION) {
+            notifyItemChanged(index, PAYLOAD_FAVORITE);
+        }
+    }
+
+    /** Removes a photo and returns where it was, or NO_POSITION if absent. */
+    public int removePhoto(Photo photo) {
+        int index = photos.indexOf(photo);
+        if (index != RecyclerView.NO_POSITION) {
+            photos.remove(index);
+            notifyItemRemoved(index);
+        }
+        return index;
+    }
+
+    /** Puts a photo back at a position, for example after undoing a removal. */
+    public void insertPhoto(int position, Photo photo) {
+        int safePosition = Math.max(0, Math.min(position, photos.size()));
+        photos.add(safePosition, photo);
+        notifyItemInserted(safePosition);
+    }
+
+    public List<Photo> getPhotos() {
+        return new ArrayList<>(photos);
+    }
+
+    @Override
+    public long getItemId(int position) {
+        return PhotoListUtils.stableIdFor(photos.get(position));
+    }
+
+    @Override
+    public int getItemCount() {
+        return photos.size();
     }
 
     @NonNull
     @Override
-    public MyViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_photo, parent, false);
-        return new MyViewHolder(view);
+    public PhotoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_photo, parent, false);
+        return new PhotoViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull MyViewHolder holder, int position) {
-        Photo photo = photoList.get(position);
+    public void onBindViewHolder(@NonNull PhotoViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.contains(PAYLOAD_FAVORITE)) {
+            holder.bindFavorite(photos.get(position));
+        } else {
+            onBindViewHolder(holder, position);
+        }
+    }
 
-        Glide.with(holder.itemView.getContext())
+    @Override
+    public void onBindViewHolder(@NonNull PhotoViewHolder holder, int position) {
+        Photo photo = photos.get(position);
+
+        Glide.with(holder.imageView)
                 .load(PicsumUrls.thumbnailFor(photo))
                 .placeholder(R.drawable.placeholder)
                 .error(R.drawable.error)
                 .into(holder.imageView);
 
-        holder.authorTextView.setText(photo.getAuthor());
+        String author = photo.getAuthor();
+        holder.authorTextView.setText(author == null || author.trim().isEmpty()
+                ? holder.itemView.getContext().getString(R.string.unknown_photographer)
+                : author.trim());
+        holder.bindFavorite(photo);
 
-        // Set like button icon
-        holder.likeButton.setImageResource(photo.isLiked() ? R.drawable.liked : R.drawable.unliked);
-
-        // Like button click listener
         holder.likeButton.setOnClickListener(v -> {
-            boolean isLiked = photo.toggleLike();
-            holder.likeButton.setImageResource(isLiked ? R.drawable.liked : R.drawable.unliked);
-
-            // Show toast message
-            Toast.makeText(context, isLiked ? "Saved to Favorites" : "Removed from Favorites", Toast.LENGTH_SHORT).show();
-
-            AppExecutors.diskIO().execute(() -> {
-                if (isLiked) {
-                    appDatabase.photoDao().insert(photo);
-                } else {
-                    appDatabase.photoDao().deletePhotoById(photo.getApiId());
-
-                    // ✅ Remove from UI instantly in LikedPhotosActivity
-                    if (isLocalStorage && context instanceof LikedPhotosActivity) {
-                        ((LikedPhotosActivity) context).runOnUiThread(() -> {
-                            ((LikedPhotosActivity) context).removePhotoFromList(photo);
-                        });
-                    }
-                }
-            });
-
-            notifyItemChanged(position);
+            int adapterPosition = holder.getBindingAdapterPosition();
+            if (adapterPosition == RecyclerView.NO_POSITION || listener == null) {
+                return;
+            }
+            listener.onFavoriteClick(photos.get(adapterPosition), adapterPosition);
         });
     }
 
     @Override
-    public int getItemCount() {
-        return photoList.size();
+    public void onViewRecycled(@NonNull PhotoViewHolder holder) {
+        super.onViewRecycled(holder);
+        Glide.with(holder.imageView).clear(holder.imageView);
     }
 
-    // ✅ Fix: Add updateList() method to update UI properly
-    public void updateList(List<Photo> newList) {
-        this.photoList.clear();
-        this.photoList.addAll(newList);
-        notifyDataSetChanged(); // ✅ Ensure UI refreshes
-    }
+    static class PhotoViewHolder extends RecyclerView.ViewHolder {
+        final ImageView imageView;
+        final ImageView likeButton;
+        final TextView authorTextView;
 
-    public static class MyViewHolder extends RecyclerView.ViewHolder {
-        ImageView imageView, likeButton;
-        TextView authorTextView;
-
-        public MyViewHolder(@NonNull View itemView) {
+        PhotoViewHolder(@NonNull View itemView) {
             super(itemView);
             imageView = itemView.findViewById(R.id.imageView);
             likeButton = itemView.findViewById(R.id.likeButton);
             authorTextView = itemView.findViewById(R.id.authorTextView);
+        }
+
+        void bindFavorite(Photo photo) {
+            boolean liked = photo.isLiked();
+            likeButton.setImageResource(liked ? R.drawable.liked : R.drawable.unliked);
+            likeButton.setContentDescription(itemView.getContext().getString(
+                    liked ? R.string.action_remove_favorite : R.string.action_add_favorite));
         }
     }
 }
