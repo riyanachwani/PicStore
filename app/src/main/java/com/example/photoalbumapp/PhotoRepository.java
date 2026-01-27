@@ -61,7 +61,8 @@ public class PhotoRepository {
                 } else if (response.body() == null) {
                     callback.onFailure(LoadError.BAD_RESPONSE);
                 } else {
-                    callback.onSuccess(PhotoValidator.keepValid(response.body()));
+                    List<Photo> body = response.body();
+                    callback.onSuccess(PhotoValidator.keepValid(body), body.size() < limit);
                 }
             }
 
@@ -79,7 +80,12 @@ public class PhotoRepository {
 
     /** Receives the result of {@link #fetchPhotos}. Called on the main thread. */
     public interface PhotoFetchCallback {
-        void onSuccess(List<Photo> photos);
+        /**
+         * @param photos     the valid photos on the page
+         * @param isLastPage true when the API returned fewer photos than asked
+         *                   for, meaning there are no more pages
+         */
+        void onSuccess(List<Photo> photos, boolean isLastPage);
 
         void onFailure(LoadError error);
     }

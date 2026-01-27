@@ -11,30 +11,34 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final int PAGE_SIZE = 30;
+
     private RecyclerView recyclerView;
     private PhotoAdapter photoAdapter;
-    private List<Photo> photoList = new ArrayList<>();
-    private List<Photo> originalPhotoList = new ArrayList<>();
-    private AppDatabase appDatabase;
+    private final List<Photo> loadedPhotos = new ArrayList<>();
+    private final Set<String> favoriteIds = new HashSet<>();
+    private final PaginationState pagination = new PaginationState(PAGE_SIZE);
+    private final PhotoRepository photoRepository = new PhotoRepository();
     private FavoritesStore favoritesStore;
     private EditText searchEditText;
     private ProgressBar progressBarMain, progressBarBottom;
     private LinearLayout errorLayout;
     private TextView errorText;
-    private Button retryButton;
-    private int currentPage = 1;
-    private boolean isLoading = false;
-    private static final int PAGE_SIZE = 30;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,38 +52,29 @@ public class MainActivity extends AppCompatActivity {
         progressBarBottom = findViewById(R.id.progressBarBottom);
         errorLayout = findViewById(R.id.errorLayout);
         errorText = findViewById(R.id.errorText);
-        retryButton = findViewById(R.id.retryButton);
+        Button retryButton = findViewById(R.id.retryButton);
 
-        LinearLayoutManager layoutManager = new LinearLayoutManager(this);
-        recyclerView.setLayoutManager(layoutManager);
-
-        appDatabase = AppDatabase.getInstance(this);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
         favoritesStore = FavoritesStore.from(this);
         photoAdapter = new PhotoAdapter(this::onFavoriteClick);
         recyclerView.setAdapter(photoAdapter);
 
-        // Load cached photos or fetch from API
-        loadCachedPhotos();
+        // The feed always comes from the API; the database only says which
+        // photos are saved, so their hearts show filled.
+        loadNextPage();
 
-        // Retry Button Click - Reloads data
-        retryButton.setOnClickListener(v -> {
-            errorLayout.setVisibility(View.GONE);
-            progressBarMain.setVisibility(View.VISIBLE);
-            loadPhotosFromAPI(currentPage);
-        });
+        retryButton.setOnClickListener(v -> loadNextPage());
 
-        // Enable pagination when scrolling
         recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 super.onScrolled(recyclerView, dx, dy);
-                if (!recyclerView.canScrollVertically(1) && !isLoading) {
-                    loadMorePhotos();
+                if (dy > 0 && !recyclerView.canScrollVertically(1)) {
+                    loadNextPage();
                 }
             }
         });
 
-        // Search functionality
         searchEditText.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -93,80 +88,68 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Open Local Storage Activity
-        fabLocalStorage.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, LikedPhotosActivity.class);
-            startActivity(intent);
+        fabLocalStorage.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, LikedPhotosActivity.class)));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Favorites may have changed on the saved photos screen.
+        favoritesStore.loadFavoriteIds(ids -> {
+            favoriteIds.clear();
+            favoriteIds.addAll(ids);
+            PhotoListUtils.applyFavorites(loadedPhotos, favoriteIds);
+            showPhotos();
         });
     }
 
-    private void loadCachedPhotos() {
-        progressBarMain.setVisibility(View.VISIBLE);
-        AppExecutors.diskIO().execute(() -> {
-            List<Photo> cachedPhotos = appDatabase.photoDao().getAllPhotos();
-            runOnUiThread(() -> {
-                progressBarMain.setVisibility(View.GONE);
-                if (cachedPhotos != null && !cachedPhotos.isEmpty()) {
-                    photoList.clear();
-                    photoList.addAll(cachedPhotos);
-                    originalPhotoList.clear();
-                    originalPhotoList.addAll(cachedPhotos);
-                    photoAdapter.submitList(photoList);
-                } else {
-                    loadPhotosFromAPI(currentPage);
-                }
-            });
-        });
-    }
+    private void loadNextPage() {
+        if (!pagination.canLoadMore()) {
+            return;
+        }
+        int page = pagination.startLoading();
+        errorLayout.setVisibility(View.GONE);
+        if (loadedPhotos.isEmpty()) {
+            progressBarMain.setVisibility(View.VISIBLE);
+        } else {
+            progressBarBottom.setVisibility(View.VISIBLE);
+        }
 
-    private void loadMorePhotos() {
-        if (isLoading) return;
-        isLoading = true;
-        progressBarBottom.setVisibility(View.VISIBLE);
-        loadPhotosFromAPI(currentPage);
-    }
-
-    private void loadPhotosFromAPI(int page) {
-        PhotoRepository photoRepository = new PhotoRepository();
         photoRepository.fetchPhotos(page, PAGE_SIZE, new PhotoRepository.PhotoFetchCallback() {
             @Override
-            public void onSuccess(List<Photo> photos) {
-                runOnUiThread(() -> {
-                    progressBarMain.setVisibility(View.GONE);
-                    progressBarBottom.setVisibility(View.GONE);
-                    errorLayout.setVisibility(View.GONE);
-
-                    if (!photos.isEmpty()) {
-                        photoList.addAll(photos);
-                        originalPhotoList.addAll(photos);
-                        photoAdapter.submitList(photoList);
-                        currentPage++;
-                    }
-                    isLoading = false;
-                });
+            public void onSuccess(List<Photo> photos, boolean isLastPage) {
+                progressBarMain.setVisibility(View.GONE);
+                progressBarBottom.setVisibility(View.GONE);
+                pagination.onPageLoaded(isLastPage);
+                PhotoListUtils.applyFavorites(photos, favoriteIds);
+                PhotoListUtils.appendUnique(loadedPhotos, photos);
+                showPhotos();
             }
 
             @Override
             public void onFailure(LoadError error) {
-                runOnUiThread(() -> {
-                    progressBarMain.setVisibility(View.GONE);
-                    progressBarBottom.setVisibility(View.GONE);
-                    errorLayout.setVisibility(View.VISIBLE);
-                    errorText.setText(error.getMessageRes());
-                });
-                isLoading = false;
+                progressBarMain.setVisibility(View.GONE);
+                progressBarBottom.setVisibility(View.GONE);
+                pagination.onPageFailed();
+                errorText.setText(error.getMessageRes());
+                errorLayout.setVisibility(View.VISIBLE);
             }
         });
     }
 
+    private void showPhotos() {
+        filterPhotos(searchEditText.getText().toString().trim());
+    }
+
     private void filterPhotos(String query) {
         if (query.isEmpty()) {
-            photoAdapter.submitList(originalPhotoList);
+            photoAdapter.submitList(loadedPhotos);
             return;
         }
 
         List<Photo> filteredList = new ArrayList<>();
-        for (Photo photo : originalPhotoList) {
+        for (Photo photo : loadedPhotos) {
             if ((photo.getAuthor() != null && photo.getAuthor().toLowerCase().contains(query.toLowerCase())) ||
                     (photo.getApiId() != null && photo.getApiId().contains(query))) {
                 filteredList.add(photo);
@@ -179,6 +162,7 @@ public class MainActivity extends AppCompatActivity {
     private void onFavoriteClick(Photo photo, int position) {
         boolean favorite = !photo.isLiked();
         photo.setLiked(favorite);
+        updateFavoriteIds(photo, favorite);
         photoAdapter.notifyFavoriteChanged(photo);
         favoritesStore.setFavorite(photo, favorite, stored -> {
             if (stored) {
@@ -187,9 +171,18 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 // Put the heart back the way it was, since nothing was saved.
                 photo.setLiked(!favorite);
+                updateFavoriteIds(photo, !favorite);
                 photoAdapter.notifyFavoriteChanged(photo);
                 Toast.makeText(this, R.string.favorite_save_failed, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void updateFavoriteIds(Photo photo, boolean favorite) {
+        if (favorite) {
+            favoriteIds.add(photo.getApiId());
+        } else {
+            favoriteIds.remove(photo.getApiId());
+        }
     }
 }
