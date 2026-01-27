@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -39,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
     private ProgressBar progressBarMain, progressBarBottom;
     private LinearLayout errorLayout;
     private TextView errorText;
+    private TextView emptySearchText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
         progressBarBottom = findViewById(R.id.progressBarBottom);
         errorLayout = findViewById(R.id.errorLayout);
         errorText = findViewById(R.id.errorText);
+        emptySearchText = findViewById(R.id.emptySearchText);
         Button retryButton = findViewById(R.id.retryButton);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -84,8 +88,16 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                filterPhotos(s.toString().trim());
+                showPhotos();
             }
+        });
+
+        searchEditText.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard();
+                return true;
+            }
+            return false;
         });
 
         fabLocalStorage.setOnClickListener(v ->
@@ -105,7 +117,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadNextPage() {
-        if (!pagination.canLoadMore()) {
+        // While searching, only the photos already loaded are filtered. Paging
+        // here would keep fetching page after page whenever few photos match.
+        if (!pagination.canLoadMore() || (isSearching() && !loadedPhotos.isEmpty())) {
             return;
         }
         int page = pagination.startLoading();
@@ -138,25 +152,25 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void showPhotos() {
-        filterPhotos(searchEditText.getText().toString().trim());
+    private String currentQuery() {
+        return PhotoFilter.normalize(searchEditText.getText().toString());
     }
 
-    private void filterPhotos(String query) {
-        if (query.isEmpty()) {
-            photoAdapter.submitList(loadedPhotos);
-            return;
-        }
+    private boolean isSearching() {
+        return !currentQuery().isEmpty();
+    }
 
-        List<Photo> filteredList = new ArrayList<>();
-        for (Photo photo : loadedPhotos) {
-            if ((photo.getAuthor() != null && photo.getAuthor().toLowerCase().contains(query.toLowerCase())) ||
-                    (photo.getApiId() != null && photo.getApiId().contains(query))) {
-                filteredList.add(photo);
-            }
-        }
+    /** Shows the loaded photos that match the search box. */
+    private void showPhotos() {
+        String query = currentQuery();
+        List<Photo> visible = PhotoFilter.filter(loadedPhotos, query);
+        photoAdapter.submitList(visible);
 
-        photoAdapter.submitList(filteredList);
+        boolean noMatches = !query.isEmpty() && visible.isEmpty() && !loadedPhotos.isEmpty();
+        if (noMatches) {
+            emptySearchText.setText(getString(R.string.search_no_results, searchEditText.getText().toString().trim()));
+        }
+        emptySearchText.setVisibility(noMatches ? View.VISIBLE : View.GONE);
     }
 
     private void onFavoriteClick(Photo photo, int position) {
@@ -176,6 +190,14 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.favorite_save_failed, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(searchEditText.getWindowToken(), 0);
+        }
+        searchEditText.clearFocus();
     }
 
     private void updateFavoriteIds(Photo photo, boolean favorite) {
