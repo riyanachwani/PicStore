@@ -16,6 +16,7 @@
     <string name="favorite_saved">Saved to favorites</string>
     <string name="favorite_removed">Removed from favorites</string>
     <string name="favorite_save_failed">Couldn\'t update favorites. Please try again.</string>
+    <string name="action_retry">Retry</string>
 
     <!-- Search -->
     <string name="search_no_results">No loaded photos match \"%1$s\". Try a photographer\'s name or a photo number.</string>
