@@ -13,6 +13,7 @@ import com.bumptech.glide.Glide;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Shows photo cards. The adapter only displays photos; saving and removing
@@ -29,6 +30,8 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
     }
 
     private final List<Photo> photos = new ArrayList<>();
+    /** The saved state each row was last drawn with, to redraw only changed hearts. */
+    private final List<Boolean> boundLiked = new ArrayList<>();
     private final OnFavoriteClickListener listener;
 
     public PhotoAdapter(OnFavoriteClickListener listener) {
@@ -36,19 +39,59 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
         setHasStableIds(true);
     }
 
-    /** Replaces the shown photos with a copy of the given list. */
+    /**
+     * Shows a copy of the given list. When the new list is the current one
+     * with more photos added at the end (a new page), only the new rows are
+     * inserted and only hearts that changed are redrawn, so images do not
+     * flicker or reload.
+     */
     public void submitList(List<Photo> newPhotos) {
+        List<Photo> incoming = newPhotos == null ? new ArrayList<>() : newPhotos;
+        if (continuesCurrentList(incoming)) {
+            int oldSize = photos.size();
+            for (int i = 0; i < oldSize; i++) {
+                Photo photo = incoming.get(i);
+                photos.set(i, photo);
+                if (boundLiked.get(i) != photo.isLiked()) {
+                    boundLiked.set(i, photo.isLiked());
+                    notifyItemChanged(i, PAYLOAD_FAVORITE);
+                }
+            }
+            if (incoming.size() > oldSize) {
+                for (int i = oldSize; i < incoming.size(); i++) {
+                    photos.add(incoming.get(i));
+                    boundLiked.add(incoming.get(i).isLiked());
+                }
+                notifyItemRangeInserted(oldSize, incoming.size() - oldSize);
+            }
+            return;
+        }
         photos.clear();
-        if (newPhotos != null) {
-            photos.addAll(newPhotos);
+        boundLiked.clear();
+        for (Photo photo : incoming) {
+            photos.add(photo);
+            boundLiked.add(photo.isLiked());
         }
         notifyDataSetChanged();
+    }
+
+    private boolean continuesCurrentList(List<Photo> incoming) {
+        if (photos.isEmpty() || incoming.size() < photos.size()) {
+            return false;
+        }
+        for (int i = 0; i < photos.size(); i++) {
+            if (!Objects.equals(photos.get(i).getApiId(), incoming.get(i).getApiId())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Redraws the heart of one photo after its saved state changed. */
     public void notifyFavoriteChanged(Photo photo) {
         int index = photos.indexOf(photo);
         if (index != RecyclerView.NO_POSITION) {
+            boundLiked.set(index, photos.get(index).isLiked());
             notifyItemChanged(index, PAYLOAD_FAVORITE);
         }
     }
@@ -58,6 +101,7 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
         int index = photos.indexOf(photo);
         if (index != RecyclerView.NO_POSITION) {
             photos.remove(index);
+            boundLiked.remove(index);
             notifyItemRemoved(index);
         }
         return index;
@@ -67,6 +111,7 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
     public void insertPhoto(int position, Photo photo) {
         int safePosition = Math.max(0, Math.min(position, photos.size()));
         photos.add(safePosition, photo);
+        boundLiked.add(safePosition, photo.isLiked());
         notifyItemInserted(safePosition);
     }
 
