@@ -20,7 +20,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".LikedPhotosActivity" android:exported="true" />
+        <activity
+            android:name=".LikedPhotosActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
 
     </application>
 
