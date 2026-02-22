@@ -4,11 +4,12 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
@@ -51,6 +52,14 @@ public class LikedPhotosActivity extends AppCompatActivity {
                 return;
             }
             progressBarMain.setVisibility(View.GONE);
+            if (photos == null) {
+                // The database could not be read; say so instead of "no photos".
+                photoAdapter.submitList(null);
+                noLikedPhotosText.setText(R.string.favorites_load_failed);
+                noLikedPhotosText.setVisibility(View.VISIBLE);
+                recyclerView.setVisibility(View.GONE);
+                return;
+            }
             photoAdapter.submitList(photos);
             updateEmptyState();
         });
@@ -61,18 +70,40 @@ public class LikedPhotosActivity extends AppCompatActivity {
         int removedAt = photoAdapter.removePhoto(photo);
         updateEmptyState();
         favoritesStore.setFavorite(photo, false, stored -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
             if (stored) {
-                Toast.makeText(this, R.string.favorite_removed, Toast.LENGTH_SHORT).show();
+                Snackbar.make(recyclerView, R.string.favorite_removed, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.action_undo, v -> undoRemove(photo, removedAt))
+                        .show();
             } else {
                 photoAdapter.insertPhoto(removedAt, photo);
                 updateEmptyState();
-                Toast.makeText(this, R.string.favorite_save_failed, Toast.LENGTH_SHORT).show();
+                Snackbar.make(recyclerView, R.string.favorite_save_failed, Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    /** Saves a just-removed photo again and puts it back where it was. */
+    private void undoRemove(Photo photo, int position) {
+        photo.setLiked(true);
+        photoAdapter.insertPhoto(position, photo);
+        updateEmptyState();
+        favoritesStore.setFavorite(photo, true, stored -> {
+            if (!stored && !isFinishing() && !isDestroyed()) {
+                photoAdapter.removePhoto(photo);
+                updateEmptyState();
+                Snackbar.make(recyclerView, R.string.favorite_save_failed, Snackbar.LENGTH_SHORT).show();
             }
         });
     }
 
     private void updateEmptyState() {
         boolean empty = photoAdapter.getItemCount() == 0;
+        if (empty) {
+            noLikedPhotosText.setText(R.string.favorites_empty);
+        }
         noLikedPhotosText.setVisibility(empty ? View.VISIBLE : View.GONE);
         recyclerView.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
