@@ -28,6 +28,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
     }
+    testOptions {
+        // Lets plain JVM tests run code that logs through android.util.Log.
+        unitTests {
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {
