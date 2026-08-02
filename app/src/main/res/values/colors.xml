@@ -2,4 +2,35 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- PicStore palette: deep plum (gallery walls) with a rose accent for hearts
+         and the saved photos button, on a soft porcelain background. -->
+    <color name="ps_plum">#5B2C83</color>
+    <color name="ps_on_plum">#FFFFFF</color>
+    <color name="ps_plum_container">#EEDCFF</color>
+    <color name="ps_on_plum_container">#2A0A45</color>
+
+    <color name="ps_rose">#E0457B</color>
+    <color name="ps_on_rose">#FFFFFF</color>
+    <color name="ps_rose_container">#FFD9E2</color>
+    <color name="ps_on_rose_container">#3E0020</color>
+
+    <color name="ps_background">#FBF8FC</color>
+    <color name="ps_on_background">#1D1A22</color>
+    <color name="ps_surface">#FBF8FC</color>
+    <color name="ps_on_surface">#1D1A22</color>
+    <color name="ps_surface_variant">#EDE6F2</color>
+    <color name="ps_on_surface_variant">#4A4458</color>
+    <color name="ps_outline">#7B7488</color>
+    <color name="ps_error">#BA1A1A</color>
+    <color name="ps_on_error">#FFFFFF</color>
+
+    <!-- Photo cards -->
+    <color name="ps_placeholder">#E6DEEC</color>
+    <color name="ps_placeholder_icon">#B9AEC4</color>
+    <color name="ps_heart_chip">#E6FFFFFF</color>
+    <color name="ps_heart_outline">#1D1A22</color>
+    <color name="ps_scrim_end">#B3140C1C</color>
+    <color name="ps_caption">#FFFFFF</color>
+    <color name="ps_caption_secondary">#C7FFFFFF</color>
 </resources>

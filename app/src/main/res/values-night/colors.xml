@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme: the same plum and rose, lifted so they read on a near-black plum. -->
+    <color name="ps_plum">#D7B8FF</color>
+    <color name="ps_on_plum">#40135F</color>
+    <color name="ps_plum_container">#5B2C83</color>
+    <color name="ps_on_plum_container">#F1DBFF</color>
+
+    <color name="ps_rose">#FF8FB0</color>
+    <color name="ps_on_rose">#5E0030</color>
+    <color name="ps_rose_container">#8C1D4F</color>
+    <color name="ps_on_rose_container">#FFD9E2</color>
+
+    <color name="ps_background">#16121B</color>
+    <color name="ps_on_background">#E8E0EA</color>
+    <color name="ps_surface">#16121B</color>
+    <color name="ps_on_surface">#E8E0EA</color>
+    <color name="ps_surface_variant">#2A2432</color>
+    <color name="ps_on_surface_variant">#CCC3D6</color>
+    <color name="ps_outline">#958E9F</color>
+    <color name="ps_error">#FFB4AB</color>
+    <color name="ps_on_error">#690005</color>
+
+    <color name="ps_placeholder">#2A2432</color>
+    <color name="ps_placeholder_icon">#4F4659</color>
+    <color name="ps_heart_chip">#E61D1A22</color>
+    <color name="ps_heart_outline">#E8E0EA</color>
+</resources>

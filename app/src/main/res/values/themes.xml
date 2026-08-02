@@ -1,8 +1,30 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
     <style name="Base.Theme.PhotoAlbumApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/ps_plum</item>
+        <item name="colorOnPrimary">@color/ps_on_plum</item>
+        <item name="colorPrimaryContainer">@color/ps_plum_container</item>
+        <item name="colorOnPrimaryContainer">@color/ps_on_plum_container</item>
+
+        <item name="colorSecondary">@color/ps_rose</item>
+        <item name="colorOnSecondary">@color/ps_on_rose</item>
+        <item name="colorSecondaryContainer">@color/ps_rose_container</item>
+        <item name="colorOnSecondaryContainer">@color/ps_on_rose_container</item>
+
+        <item name="android:colorBackground">@color/ps_background</item>
+        <item name="colorOnBackground">@color/ps_on_background</item>
+        <item name="colorSurface">@color/ps_surface</item>
+        <item name="colorOnSurface">@color/ps_on_surface</item>
+        <item name="colorSurfaceVariant">@color/ps_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/ps_on_surface_variant</item>
+        <item name="colorOutline">@color/ps_outline</item>
+        <item name="colorError">@color/ps_error</item>
+        <item name="colorOnError">@color/ps_on_error</item>
+
+        <item name="android:statusBarColor">@color/ps_background</item>
+        <item name="android:navigationBarColor">@color/ps_background</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">@bool/ps_light_system_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/ps_light_system_bars</item>
     </style>
 
     <style name="Theme.PhotoAlbumApp" parent="Base.Theme.PhotoAlbumApp" />
