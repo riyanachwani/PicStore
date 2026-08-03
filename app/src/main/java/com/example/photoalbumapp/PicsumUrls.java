@@ -8,8 +8,8 @@ public final class PicsumUrls {
 
     static final String IMAGE_BASE_URL = "https://picsum.photos/id/";
 
-    /** Size used for photo cards in the list. */
-    public static final int THUMBNAIL_WIDTH = 600;
+    /** Size used for photo cards: the same 4:5 shape as the card frame. */
+    public static final int THUMBNAIL_WIDTH = 480;
     public static final int THUMBNAIL_HEIGHT = 600;
 
     private static final int MAX_DIMENSION = 5000;

@@ -11,6 +11,8 @@
 
     <!-- Photo cards -->
     <string name="unknown_photographer">Unknown photographer</string>
+    <string name="photo_number">No. %1$s</string>
+    <string name="photo_content_description">Photo by %1$s</string>
     <string name="action_add_favorite">Save to favorites</string>
     <string name="action_remove_favorite">Remove from favorites</string>
     <string name="favorite_saved">Saved to favorites</string>

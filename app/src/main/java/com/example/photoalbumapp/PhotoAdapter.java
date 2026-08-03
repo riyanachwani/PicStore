@@ -1,5 +1,6 @@
 package com.example.photoalbumapp;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -153,12 +155,17 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
                 .load(PicsumUrls.thumbnailFor(photo))
                 .placeholder(R.drawable.photo_placeholder)
                 .error(R.drawable.photo_error)
+                .transition(DrawableTransitionOptions.withCrossFade())
                 .into(holder.imageView);
 
+        Context context = holder.itemView.getContext();
         String author = photo.getAuthor();
-        holder.authorTextView.setText(author == null || author.trim().isEmpty()
-                ? holder.itemView.getContext().getString(R.string.unknown_photographer)
-                : author.trim());
+        String shownAuthor = author == null || author.trim().isEmpty()
+                ? context.getString(R.string.unknown_photographer)
+                : author.trim();
+        holder.authorTextView.setText(shownAuthor);
+        holder.photoNumberText.setText(context.getString(R.string.photo_number, photo.getApiId()));
+        holder.imageView.setContentDescription(context.getString(R.string.photo_content_description, shownAuthor));
         holder.bindFavorite(photo);
 
         holder.likeButton.setOnClickListener(v -> {
@@ -180,12 +187,14 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
         final ImageView imageView;
         final ImageView likeButton;
         final TextView authorTextView;
+        final TextView photoNumberText;
 
         PhotoViewHolder(@NonNull View itemView) {
             super(itemView);
             imageView = itemView.findViewById(R.id.imageView);
             likeButton = itemView.findViewById(R.id.likeButton);
             authorTextView = itemView.findViewById(R.id.authorTextView);
+            photoNumberText = itemView.findViewById(R.id.photoNumberText);
         }
 
         void bindFavorite(Photo photo) {

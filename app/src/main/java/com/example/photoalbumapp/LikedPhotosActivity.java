@@ -6,7 +6,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -31,7 +31,7 @@ public class LikedPhotosActivity extends AppCompatActivity {
         progressBarMain = findViewById(R.id.progressBarMain);
         noLikedPhotosText = findViewById(R.id.noLikedPhotosText);
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.setLayoutManager(new GridLayoutManager(this, getResources().getInteger(R.integer.photo_grid_columns)));
 
         favoritesStore = FavoritesStore.from(this);
         photoAdapter = new PhotoAdapter(this::onFavoriteClick);

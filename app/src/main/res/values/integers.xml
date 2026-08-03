@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Photo grid columns: two on phones, more on wider screens. -->
+    <integer name="photo_grid_columns">2</integer>
+</resources>
