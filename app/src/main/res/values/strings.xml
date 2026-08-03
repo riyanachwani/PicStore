@@ -20,7 +20,14 @@
     <string name="favorite_save_failed">Couldn\'t update favorites. Please try again.</string>
     <string name="action_retry">Retry</string>
 
+    <!-- Home -->
+    <string name="home_subtitle">Browse free photos and keep the ones you love</string>
+    <string name="fab_saved">Saved</string>
+    <string name="fab_saved_description">Open saved photos</string>
+
     <!-- Search -->
+    <string name="search_hint">Search by photographer or number</string>
+    <string name="search_icon_description">Search</string>
     <string name="search_no_results">No loaded photos match \"%1$s\". Try a photographer\'s name or a photo number.</string>
 
     <!-- Saved photos -->

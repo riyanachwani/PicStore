@@ -20,11 +20,13 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 
 /** Home screen: the photo feed with search and paging. */
 public class MainActivity extends AppCompatActivity {
+
+    private static final int FAB_SCROLL_THRESHOLD = 12;
 
     private PhotoListViewModel viewModel;
     private PhotoAdapter photoAdapter;
@@ -42,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.recyclerView);
         searchEditText = findViewById(R.id.searchEditText);
-        FloatingActionButton fabLocalStorage = findViewById(R.id.fabLocalStorage);
+        ExtendedFloatingActionButton fabLocalStorage = findViewById(R.id.fabLocalStorage);
         progressBarMain = findViewById(R.id.progressBarMain);
         progressBarBottom = findViewById(R.id.progressBarBottom);
         errorLayout = findViewById(R.id.errorLayout);
@@ -64,6 +66,12 @@ public class MainActivity extends AppCompatActivity {
                 super.onScrolled(recyclerView, dx, dy);
                 if (dy > 0 && !recyclerView.canScrollVertically(1)) {
                     viewModel.loadNextPage();
+                }
+                // Keep the button small while browsing, full size when scrolling back up.
+                if (dy > FAB_SCROLL_THRESHOLD && fabLocalStorage.isExtended()) {
+                    fabLocalStorage.shrink();
+                } else if (dy < -FAB_SCROLL_THRESHOLD && !fabLocalStorage.isExtended()) {
+                    fabLocalStorage.extend();
                 }
             }
         });
