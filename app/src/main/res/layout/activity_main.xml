@@ -39,7 +39,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:padding="8dp"
-                android:src="@drawable/search"
+                android:src="@drawable/ic_search"
                 android:contentDescription="Search Icon"
                 android:clickable="true"
                 android:focusable="true"/>
@@ -117,7 +117,7 @@
         android:id="@+id/fabLocalStorage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:src="@drawable/localstorage"
+        android:src="@drawable/ic_favorite_white"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:elevation="10dp"/>

@@ -151,8 +151,8 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
 
         Glide.with(holder.imageView)
                 .load(PicsumUrls.thumbnailFor(photo))
-                .placeholder(R.drawable.placeholder)
-                .error(R.drawable.error)
+                .placeholder(R.drawable.photo_placeholder)
+                .error(R.drawable.photo_error)
                 .into(holder.imageView);
 
         String author = photo.getAuthor();
@@ -190,7 +190,7 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
 
         void bindFavorite(Photo photo) {
             boolean liked = photo.isLiked();
-            likeButton.setImageResource(liked ? R.drawable.liked : R.drawable.unliked);
+            likeButton.setImageResource(liked ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
             likeButton.setContentDescription(itemView.getContext().getString(
                     liked ? R.string.action_remove_favorite : R.string.action_add_favorite));
         }
