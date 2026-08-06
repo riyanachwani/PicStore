@@ -57,6 +57,14 @@ public class LoadErrorTest {
     }
 
     @Test
+    public void onlyOfflineAndTimeoutAreConnectionProblems() {
+        for (LoadError error : LoadError.values()) {
+            boolean expected = error == LoadError.NO_CONNECTION || error == LoadError.TIMEOUT;
+            assertEquals(error.name(), expected, error.isConnectionProblem());
+        }
+    }
+
+    @Test
     public void everyErrorHasItsOwnMessage() {
         LoadError[] errors = LoadError.values();
         for (int i = 0; i < errors.length; i++) {

@@ -36,6 +36,11 @@ public enum LoadError {
         return messageRes;
     }
 
+    /** True when the problem is the connection rather than the server or the data. */
+    public boolean isConnectionProblem() {
+        return this == NO_CONNECTION || this == TIMEOUT;
+    }
+
     /** Maps a failed (non-2xx) HTTP status code to a load error. */
     @NonNull
     public static LoadError fromHttpCode(int code) {

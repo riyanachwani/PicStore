@@ -9,6 +9,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -35,6 +36,8 @@ public class MainActivity extends AppCompatActivity {
     private ProgressBar progressBarMain, progressBarBottom;
     private LinearLayout errorLayout;
     private TextView errorText;
+    private ImageView errorIcon;
+    private LinearLayout emptySearchLayout;
     private TextView emptySearchText;
 
     @Override
@@ -49,8 +52,11 @@ public class MainActivity extends AppCompatActivity {
         progressBarBottom = findViewById(R.id.progressBarBottom);
         errorLayout = findViewById(R.id.errorLayout);
         errorText = findViewById(R.id.errorText);
+        errorIcon = findViewById(R.id.errorIcon);
+        emptySearchLayout = findViewById(R.id.emptySearchLayout);
         emptySearchText = findViewById(R.id.emptySearchText);
         Button retryButton = findViewById(R.id.retryButton);
+        Button openSavedButton = findViewById(R.id.openSavedButton);
 
         viewModel = new ViewModelProvider(this).get(PhotoListViewModel.class);
 
@@ -59,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
         recyclerView.setAdapter(photoAdapter);
 
         retryButton.setOnClickListener(v -> viewModel.retry());
+        // Saved photos are stored on the phone, so they still open when the feed can't load.
+        openSavedButton.setOnClickListener(v -> openSavedPhotos());
 
         recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -97,8 +105,7 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
-        fabLocalStorage.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, LikedPhotosActivity.class)));
+        fabLocalStorage.setOnClickListener(v -> openSavedPhotos());
 
         viewModel.getState().observe(this, this::render);
         viewModel.getPageErrors().observe(this, event -> {
@@ -137,12 +144,19 @@ public class MainActivity extends AppCompatActivity {
         errorLayout.setVisibility(showError ? View.VISIBLE : View.GONE);
         if (showError) {
             errorText.setText(state.fullScreenError.getMessageRes());
+            errorIcon.setImageResource(state.fullScreenError.isConnectionProblem()
+                    ? R.drawable.ic_cloud_off
+                    : R.drawable.ic_photo_library);
         }
 
         if (state.noSearchResults) {
             emptySearchText.setText(getString(R.string.search_no_results, state.query));
         }
-        emptySearchText.setVisibility(state.noSearchResults ? View.VISIBLE : View.GONE);
+        emptySearchLayout.setVisibility(state.noSearchResults ? View.VISIBLE : View.GONE);
+    }
+
+    private void openSavedPhotos() {
+        startActivity(new Intent(this, LikedPhotosActivity.class));
     }
 
     private void hideKeyboard() {

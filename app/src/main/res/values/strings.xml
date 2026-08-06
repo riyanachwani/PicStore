@@ -19,6 +19,9 @@
     <string name="favorite_removed">Removed from favorites</string>
     <string name="favorite_save_failed">Couldn\'t update favorites. Please try again.</string>
     <string name="action_retry">Retry</string>
+    <string name="action_try_again">Try again</string>
+    <string name="action_view_saved">View saved photos</string>
+    <string name="error_title">Couldn\'t load photos</string>
 
     <!-- Home -->
     <string name="home_subtitle">Browse free photos and keep the ones you love</string>
@@ -28,6 +31,7 @@
     <!-- Search -->
     <string name="search_hint">Search by photographer or number</string>
     <string name="search_icon_description">Search</string>
+    <string name="search_no_results_title">No matches</string>
     <string name="search_no_results">No loaded photos match \"%1$s\". Try a photographer\'s name or a photo number.</string>
 
     <!-- Saved photos -->
