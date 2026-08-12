@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screen titles use the same plum serif as the home header. -->
+    <style name="TextAppearance.PicStore.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ps_plum</item>
+    </style>
+
+    <style name="TextAppearance.PicStore.ToolbarSubtitle" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/ps_on_surface_variant</item>
+    </style>
+</resources>

@@ -2,6 +2,8 @@ package com.example.photoalbumapp;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -9,27 +11,38 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.snackbar.Snackbar;
 
-import java.util.List;
-
-/** Lists the photos saved on this device. */
+/** Lists the photos saved on this phone. */
 public class LikedPhotosActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
     private PhotoAdapter photoAdapter;
     private FavoritesStore favoritesStore;
+    private MaterialToolbar toolbar;
     private ProgressBar progressBarMain;
+    private LinearLayout emptyState;
+    private TextView emptyTitle;
     private TextView noLikedPhotosText;
+    private Button browseButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_liked_photos);
 
+        toolbar = findViewById(R.id.toolbar);
         recyclerView = findViewById(R.id.recyclerView);
         progressBarMain = findViewById(R.id.progressBarMain);
+        emptyState = findViewById(R.id.emptyState);
+        emptyTitle = findViewById(R.id.emptyTitle);
         noLikedPhotosText = findViewById(R.id.noLikedPhotosText);
+        browseButton = findViewById(R.id.browseButton);
+
+        toolbar.setNavigationOnClickListener(v -> finish());
+        // The home screen is underneath, so closing this screen returns to it.
+        browseButton.setOnClickListener(v -> finish());
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, getResources().getInteger(R.integer.photo_grid_columns)));
 
@@ -46,7 +59,9 @@ public class LikedPhotosActivity extends AppCompatActivity {
     }
 
     private void loadLikedPhotos() {
-        progressBarMain.setVisibility(View.VISIBLE);
+        if (photoAdapter.getItemCount() == 0) {
+            progressBarMain.setVisibility(View.VISIBLE);
+        }
         favoritesStore.loadFavorites(photos -> {
             if (isFinishing() || isDestroyed()) {
                 return;
@@ -55,9 +70,8 @@ public class LikedPhotosActivity extends AppCompatActivity {
             if (photos == null) {
                 // The database could not be read; say so instead of "no photos".
                 photoAdapter.submitList(null);
-                noLikedPhotosText.setText(R.string.favorites_load_failed);
-                noLikedPhotosText.setVisibility(View.VISIBLE);
-                recyclerView.setVisibility(View.GONE);
+                showMessage(R.string.favorites_error_title, R.string.favorites_load_failed);
+                toolbar.setSubtitle(null);
                 return;
             }
             photoAdapter.submitList(photos);
@@ -100,11 +114,20 @@ public class LikedPhotosActivity extends AppCompatActivity {
     }
 
     private void updateEmptyState() {
-        boolean empty = photoAdapter.getItemCount() == 0;
-        if (empty) {
-            noLikedPhotosText.setText(R.string.favorites_empty);
+        int count = photoAdapter.getItemCount();
+        toolbar.setSubtitle(count == 0 ? null : getResources().getQuantityString(R.plurals.saved_count, count, count));
+        if (count == 0) {
+            showMessage(R.string.favorites_empty_title, R.string.favorites_empty);
+        } else {
+            emptyState.setVisibility(View.GONE);
+            recyclerView.setVisibility(View.VISIBLE);
         }
-        noLikedPhotosText.setVisibility(empty ? View.VISIBLE : View.GONE);
-        recyclerView.setVisibility(empty ? View.GONE : View.VISIBLE);
+    }
+
+    private void showMessage(int titleRes, int messageRes) {
+        emptyTitle.setText(titleRes);
+        noLikedPhotosText.setText(messageRes);
+        emptyState.setVisibility(View.VISIBLE);
+        recyclerView.setVisibility(View.GONE);
     }
 }
