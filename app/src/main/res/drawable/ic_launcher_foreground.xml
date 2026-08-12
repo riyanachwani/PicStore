@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two stacked prints: a rose one behind, a white one in front with hills and a sun. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#E0457B"
+        android:pathData="M42,30h34a4,4 0 0 1 4,4v30a4,4 0 0 1 -4,4h-34a4,4 0 0 1 -4,-4v-30a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,40h34a4,4 0 0 1 4,4v30a4,4 0 0 1 -4,4h-34a4,4 0 0 1 -4,-4v-30a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#5B2C83"
+        android:pathData="M32,74L43,58L50,66L56,60L66,74Z" />
+    <path
+        android:fillColor="#E0457B"
+        android:pathData="M54,50a4,4 0 1 0 8,0a4,4 0 1 0 -8,0z" />
+</vector>
