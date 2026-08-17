@@ -60,4 +60,39 @@ public class PicsumUrlsTest {
         assertFalse(PicsumUrls.isPicsumId("-1"));
         assertFalse(PicsumUrls.isPicsumId("12345678901"));
     }
+
+    @Test
+    public void detailFor_scalesLargePhotosDownKeepingShape() {
+        Photo photo = new Photo("10", "Paul Jarvis", "https://picsum.photos/id/10/2500/1667");
+        photo.setSize(2500, 1667);
+        assertEquals("https://picsum.photos/id/10/1600/1067", PicsumUrls.detailFor(photo, 1600));
+    }
+
+    @Test
+    public void detailFor_handlesPortraitPhotos() {
+        Photo photo = new Photo("7", "A", "https://picsum.photos/id/7/3000/4000");
+        photo.setSize(3000, 4000);
+        assertEquals("https://picsum.photos/id/7/1200/1600", PicsumUrls.detailFor(photo, 1600));
+    }
+
+    @Test
+    public void detailFor_neverScalesSmallPhotosUp() {
+        Photo photo = new Photo("3", "A", "https://picsum.photos/id/3/800/600");
+        photo.setSize(800, 600);
+        assertEquals("https://picsum.photos/id/3/800/600", PicsumUrls.detailFor(photo, 1600));
+    }
+
+    @Test
+    public void detailFor_fallsBackToDownloadWhenSizeUnknown() {
+        Photo photo = new Photo("3", "A", "https://picsum.photos/id/3/800/600");
+        assertEquals("https://picsum.photos/id/3/800/600", PicsumUrls.detailFor(photo, 1600));
+        assertNull(PicsumUrls.detailFor(null, 1600));
+    }
+
+    @Test
+    public void detailFor_fallsBackForNonPicsumIds() {
+        Photo photo = new Photo("abc", "A", "https://example.com/a.jpg");
+        photo.setSize(4000, 3000);
+        assertEquals("https://example.com/a.jpg", PicsumUrls.detailFor(photo, 1600));
+    }
 }

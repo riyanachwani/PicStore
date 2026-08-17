@@ -12,6 +12,9 @@ public final class PicsumUrls {
     public static final int THUMBNAIL_WIDTH = 480;
     public static final int THUMBNAIL_HEIGHT = 600;
 
+    /** Longest side used for the full-screen view, enough for phone screens. */
+    public static final int DETAIL_MAX_SIDE = 1600;
+
     private static final int MAX_DIMENSION = 5000;
 
     private PicsumUrls() {
@@ -39,6 +42,29 @@ public final class PicsumUrls {
         }
         String thumbnail = sized(photo.getApiId(), THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
         return thumbnail != null ? thumbnail : photo.getDownloadUrl();
+    }
+
+    /**
+     * The address for the full-screen view: the photo scaled down so its
+     * longest side is at most {@code maxSide}, keeping its shape. Falls back
+     * to the original download address when the size is not known.
+     */
+    public static String detailFor(Photo photo, int maxSide) {
+        if (photo == null) {
+            return null;
+        }
+        int width = photo.getWidth();
+        int height = photo.getHeight();
+        if (width > 0 && height > 0 && maxSide > 0) {
+            double scale = Math.min(1.0, (double) maxSide / Math.max(width, height));
+            int scaledWidth = Math.max(1, (int) Math.round(width * scale));
+            int scaledHeight = Math.max(1, (int) Math.round(height * scale));
+            String sizedUrl = sized(photo.getApiId(), scaledWidth, scaledHeight);
+            if (sizedUrl != null) {
+                return sizedUrl;
+            }
+        }
+        return photo.getDownloadUrl();
     }
 
     static boolean isPicsumId(String apiId) {

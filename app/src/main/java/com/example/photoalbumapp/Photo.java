@@ -1,6 +1,7 @@
 package com.example.photoalbumapp;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import com.google.gson.annotations.Expose;
@@ -24,6 +25,16 @@ public class Photo {
 
     private boolean isLiked = false;
 
+    // Original size from the API, used to load a right-sized full view.
+    // Not stored: saved photos fall back to the download address.
+    @Ignore
+    @SerializedName("width")
+    private int width;
+
+    @Ignore
+    @SerializedName("height")
+    private int height;
+
     // Constructor
     public Photo(String apiId, String author, String downloadUrl) {
         this.apiId = apiId;
@@ -43,10 +54,18 @@ public class Photo {
     public String getAuthor() { return author; }
     public String getDownloadUrl() { return downloadUrl; }
     public boolean isLiked() { return isLiked; }
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
 
     // Setters
     public void setLocalId(int localId) { this.localId = localId; }
     public void setLiked(boolean liked) { isLiked = liked; }
+
+    /** Sets the original size; negative values are treated as unknown. */
+    public void setSize(int width, int height) {
+        this.width = Math.max(0, width);
+        this.height = Math.max(0, height);
+    }
 
     // Two photos are the same picture when they share the Picsum id.
     @Override
