@@ -47,7 +47,8 @@ public class LikedPhotosActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new GridLayoutManager(this, getResources().getInteger(R.integer.photo_grid_columns)));
 
         favoritesStore = FavoritesStore.from(this);
-        photoAdapter = new PhotoAdapter(this::onFavoriteClick);
+        photoAdapter = new PhotoAdapter(this::onFavoriteClick,
+                photo -> startActivity(PhotoDetailActivity.intentFor(this, photo)));
         recyclerView.setAdapter(photoAdapter);
     }
 

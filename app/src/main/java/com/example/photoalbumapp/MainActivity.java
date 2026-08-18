@@ -61,7 +61,9 @@ public class MainActivity extends AppCompatActivity {
         viewModel = new ViewModelProvider(this).get(PhotoListViewModel.class);
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, getResources().getInteger(R.integer.photo_grid_columns)));
-        photoAdapter = new PhotoAdapter((photo, position) -> viewModel.toggleFavorite(photo));
+        photoAdapter = new PhotoAdapter(
+                (photo, position) -> viewModel.toggleFavorite(photo),
+                photo -> startActivity(PhotoDetailActivity.intentFor(this, photo)));
         recyclerView.setAdapter(photoAdapter);
 
         retryButton.setOnClickListener(v -> viewModel.retry());

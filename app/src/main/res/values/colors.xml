@@ -33,4 +33,9 @@
     <color name="ps_scrim_end">#B3140C1C</color>
     <color name="ps_caption">#FFFFFF</color>
     <color name="ps_caption_secondary">#C7FFFFFF</color>
+
+    <!-- Full-screen photo view: a dark lightbox in both themes -->
+    <color name="ps_lightbox">#120D17</color>
+    <color name="ps_on_lightbox">#F4EEF8</color>
+    <color name="ps_on_lightbox_secondary">#B9AEC4</color>
 </resources>

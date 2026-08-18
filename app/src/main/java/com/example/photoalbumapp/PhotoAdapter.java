@@ -34,10 +34,21 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
     private final List<Photo> photos = new ArrayList<>();
     /** The saved state each row was last drawn with, to redraw only changed hearts. */
     private final List<Boolean> boundLiked = new ArrayList<>();
+    /** Called when a card itself is tapped, to open the photo. */
+    public interface OnPhotoClickListener {
+        void onPhotoClick(Photo photo);
+    }
+
     private final OnFavoriteClickListener listener;
+    private final OnPhotoClickListener photoClickListener;
 
     public PhotoAdapter(OnFavoriteClickListener listener) {
+        this(listener, null);
+    }
+
+    public PhotoAdapter(OnFavoriteClickListener listener, OnPhotoClickListener photoClickListener) {
         this.listener = listener;
+        this.photoClickListener = photoClickListener;
         setHasStableIds(true);
     }
 
@@ -174,6 +185,14 @@ public class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.PhotoViewHol
                 return;
             }
             listener.onFavoriteClick(photos.get(adapterPosition), adapterPosition);
+        });
+
+        holder.itemView.setOnClickListener(v -> {
+            int adapterPosition = holder.getBindingAdapterPosition();
+            if (adapterPosition == RecyclerView.NO_POSITION || photoClickListener == null) {
+                return;
+            }
+            photoClickListener.onPhotoClick(photos.get(adapterPosition));
         });
     }
 

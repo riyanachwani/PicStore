@@ -25,6 +25,10 @@
             android:name=".LikedPhotosActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".PhotoDetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PhotoAlbumApp.Lightbox" />
 
     </application>
 
